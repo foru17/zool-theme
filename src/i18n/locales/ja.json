@@ -150,6 +150,7 @@
     "charts": "グラフ",
     "tabLoad": "負荷",
     "tabPing": "レイテンシ",
+    "tabOnline": "オンライン",
     "rangeLive": "ライブ",
     "rangeHours": "{{count}} 時間",
     "rangeDays": "{{count}} 日",

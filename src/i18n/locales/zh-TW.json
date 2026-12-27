@@ -150,6 +150,7 @@
     "charts": "圖表",
     "tabLoad": "負載",
     "tabPing": "延遲",
+    "tabOnline": "在線",
     "rangeLive": "即時",
     "rangeHours": "{{count}} 小時",
     "rangeDays": "{{count}} 天",

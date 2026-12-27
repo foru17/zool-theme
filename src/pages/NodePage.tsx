@@ -151,7 +151,7 @@ function useDaySummary(id: string, snap: Snapshot | undefined) {
 
 /* ---------- charts ---------- */
 
-type Tab = 'load' | 'ping'
+type Tab = 'load' | 'ping' | 'online'
 
 function useTimeFormats(hours: number) {
   const { i18n } = useTranslation()
@@ -296,6 +296,9 @@ function NodeCharts({ node, snap }: { node: NodeInfo; snap?: Snapshot }) {
   const ranges = adapter.historyRanges.filter((h) => h === 0 || h <= Math.max(recordHours, 1))
   const pingRanges = adapter.target === 'nezha' ? [24] : ranges.filter((h) => h > 0)
   const [tab, setTab] = useState<Tab>('load')
+  const tabs: Tab[] = ['load']
+  if (adapter.capabilities.ping) tabs.push('ping')
+  if (adapter.capabilities.onlineHistory && adapter.loadOnlineHistory) tabs.push('online')
   const [pingRange, setPingRange] = useState(pingRanges.includes(24) ? 24 : (pingRanges[0] ?? 24))
   const [history, setHistory] = useState<{ key: string; points: HistoryPoint[] } | null>(null)
   const [ping, setPing] = useState<{ key: string; data: PingData } | null>(null)
@@ -336,25 +339,28 @@ function NodeCharts({ node, snap }: { node: NodeInfo; snap?: Snapshot }) {
   const points = range === 0 ? live : history?.key === historyKey ? history.points : null
   const pingData = ping?.key === pingKey ? ping.data : null
   const rangeLabel = (h: number) => (h === 0 ? t('node.rangeLive') : h < 24 ? t('node.rangeHours', { count: h }) : t('node.rangeDays', { count: h / 24 }))
-  const activeRanges = tab === 'load' ? ranges : pingRanges
-  const activeRange = tab === 'load' ? range : pingRange
+  const activeRanges = tab === 'load' ? ranges : tab === 'ping' ? pingRanges : []
+  const activeRange = tab === 'load' ? range : tab === 'ping' ? pingRange : -1
 
   return (
     <section className="mt-16">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="mr-auto text-[24px] font-light tracking-[-0.02em]">{t('node.charts')}</h2>
-        {adapter.capabilities.ping && (
+        {tabs.length > 1 && (
           <div className="flex rounded-full border border-line p-0.5" role="tablist">
-            {(['load', 'ping'] as const).map((k) => (
+            {tabs.map((k) => (
               <button
                 key={k}
                 type="button"
                 role="tab"
                 aria-selected={tab === k}
-                onClick={() => setTab(k)}
+                onClick={() => {
+                  setTab(k)
+                  setError(false)
+                }}
                 className={`h-8 rounded-full px-4 text-[13px] transition-colors ${tab === k ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}
               >
-                {t(k === 'load' ? 'node.tabLoad' : 'node.tabPing')}
+                {t(k === 'load' ? 'node.tabLoad' : k === 'ping' ? 'node.tabPing' : 'node.tabOnline')}
               </button>
             ))}
           </div>
@@ -394,12 +400,16 @@ function NodeCharts({ node, snap }: { node: NodeInfo; snap?: Snapshot }) {
           ) : (
             <LoadCharts node={node} points={points} hours={range || 0.25} snap={snap} />
           )
-        ) : pingData === null ? (
-          <ChartSkeleton single />
-        ) : pingData.tasks.length === 0 ? (
-          <p className="rounded-[20px] border border-dashed border-line py-16 text-center text-[14px] text-muted">{t('node.noPing')}</p>
+        ) : tab === 'ping' ? (
+          pingData === null ? (
+            <ChartSkeleton single />
+          ) : pingData.tasks.length === 0 ? (
+            <p className="rounded-[20px] border border-dashed border-line py-16 text-center text-[14px] text-muted">{t('node.noPing')}</p>
+          ) : (
+            <PingChart data={pingData} hours={pingRange} />
+          )
         ) : (
-          <PingChart data={pingData} hours={pingRange} />
+          <OnlineHistory nodeId={node.id} />
         )}
       </div>
     </section>
@@ -695,8 +705,6 @@ export function NodePage({ id }: { id: string }) {
       {node.note && <p className="mt-10 max-w-[70ch] text-[14px] leading-relaxed whitespace-pre-line text-muted">{node.note}</p>}
 
       <NodeCharts key={node.id} node={node} snap={snap} />
-
-      {adapter.capabilities.onlineHistory && adapter.loadOnlineHistory && <OnlineHistory nodeId={node.id} />}
     </div>
   )
 }

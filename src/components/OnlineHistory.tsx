@@ -142,9 +142,9 @@ export function OnlineHistory({ nodeId }: { nodeId: string }) {
   const rate = Math.max(0, Math.min(100, data.onlineRate))
 
   return (
-    <section className="mt-16" aria-label={t('online.title')}>
+    <div role="region" aria-label={t('online.title')}>
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="mr-auto text-[24px] font-light tracking-[-0.02em]">{t('online.title')}</h2>
+        <h3 className="eyebrow mr-auto">{t('online.title')}</h3>
         <div className="scroll-x flex gap-0.5" role="group">
           {DAY_OPTIONS.map((option) => {
             const locked = option > maxDays
@@ -283,6 +283,6 @@ export function OnlineHistory({ nodeId }: { nodeId: string }) {
           </div>
         )}
       </div>
-    </section>
+    </div>
   )
 }

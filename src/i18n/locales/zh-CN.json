@@ -150,6 +150,7 @@
     "charts": "图表",
     "tabLoad": "负载",
     "tabPing": "延迟",
+    "tabOnline": "在线",
     "rangeLive": "实时",
     "rangeHours": "{{count}} 小时",
     "rangeDays": "{{count}} 天",

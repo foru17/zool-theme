@@ -159,6 +159,7 @@
     "charts": "Charts",
     "tabLoad": "Load",
     "tabPing": "Latency",
+    "tabOnline": "Online",
     "rangeLive": "Live",
     "rangeHours": "{{count}} h",
     "rangeDays": "{{count}} d",

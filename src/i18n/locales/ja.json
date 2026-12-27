@@ -93,6 +93,7 @@
   },
   "unit": {
     "days_other": "{{count}} 日",
+    "dayShort": "日",
     "hourShort": "時間",
     "minuteShort": "分",
     "perMonth": "/月",
@@ -100,6 +101,24 @@
     "perDays": "/{{count}}日",
     "oneTime": "買い切り",
     "nodes_other": "{{count}} 台"
+  },
+  "online": {
+    "title": "オンライン履歴",
+    "rate": "オンライン率",
+    "totalOnline": "累計オンライン",
+    "totalOffline": "累計オフライン",
+    "lastActive": "最終アクティブ",
+    "never": "なし",
+    "daily": "日別オンライン時間",
+    "periods": "オンライン時間帯",
+    "offlinePeriods": "オフライン時間帯",
+    "ongoing": "継続中",
+    "noData": "この期間のオンライン記録はありません。",
+    "today": "今日",
+    "outsideWindow": "対象期間外",
+    "notRecorded": "未計測",
+    "guestHint": "長い期間を見るにはログインしてください",
+    "expandMore": "もっと見る"
   },
   "expiry": {
     "inDays_other": "{{count}} 日後",

@@ -206,7 +206,7 @@ const POLL_MS = 2000
 
 export const komari: MonitorAdapter = {
   target: 'komari',
-  capabilities: { billing: true, trafficLimit: true, history: true, ping: true },
+  capabilities: { billing: true, trafficLimit: true, history: true, ping: true, onlineHistory: false },
   adminUrl: '/admin',
   poweredBy: { name: 'Komari', url: 'https://github.com/komari-monitor/komari' },
   historyRanges: [0, 1, 4, 24, 168, 720],

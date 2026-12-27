@@ -79,6 +79,8 @@ Then `docker compose up -d`. Options and rollback: [docs/install-nezha.md](docs/
 - **Honest states.** Waiting is not offline. A node that drops keeps its last readings and says
   when it last reported; one that never reported says so.
 - **Node pages.** Live metrics, history and latency charts, system, network and billing detail.
+  Nezha also shows its online history: online rate, online and offline time, last active and a
+  daily timeline.
 - **Everywhere.** Light, dark or system; English, 简体中文, 繁體中文, 日本語; built for phones.
 
 <p align="center">
@@ -91,7 +93,7 @@ Then `docker compose up -d`. Options and rollback: [docs/install-nezha.md](docs/
 - **Nothing louder than the data.** No gradients, glow or motion for its own sake.
 - **Private by default.** Fonts, flags and icons ship with the theme. It talks only to your
   own panel.
-- **Small and maintained.** Hand-drawn SVG instead of a chart library, about 125 KB of gzipped
+- **Small and maintained.** Hand-drawn SVG instead of a chart library, about 130 KB of gzipped
   JavaScript, tested against real Komari and Nezha fleets.
 
 ## Settings

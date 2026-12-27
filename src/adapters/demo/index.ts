@@ -1,4 +1,4 @@
-import { emptySnapshot, type HistoryPoint, type MonitorAdapter, type NodeInfo, type Snapshot } from '@/core/model'
+import { emptySnapshot, type HistoryPoint, type MonitorAdapter, type NodeInfo, type OnlineHistory, type Snapshot } from '@/core/model'
 
 /**
  * A self-contained adapter with synthetic data, for `pnpm dev:demo`, screenshots and
@@ -134,9 +134,59 @@ const snapshotAll = () => {
   return Object.fromEntries(nodes.map((n, i) => [n.id, sample(i, t)]))
 }
 
+/** Synthetic online sessions: one block a day, with today's block reaching "now" when online. */
+function demoOnlineHistory(id: string, days: number): OnlineHistory | null {
+  const i = nodes.findIndex((n) => n.id === id)
+  if (i < 0) return null
+  const windowEnd = Date.now()
+  const windowStart = windowEnd - days * DAY
+  const first = new Date(windowStart).toISOString().slice(0, 10)
+  const last = new Date(windowEnd).toISOString().slice(0, 10)
+  const dates: string[] = []
+  for (let date = first; date <= last; ) {
+    dates.push(date)
+    date = new Date(Date.parse(`${date}T00:00:00Z`) + DAY).toISOString().slice(0, 10)
+  }
+  const currentlyOnline = !SEEDS[i].state
+  const share = 0.82 + ((i * 7) % 16) / 100
+  const daily = dates.map((date) => {
+    const dayStart = Date.parse(`${date}T00:00:00Z`)
+    const from = Math.max(dayStart, windowStart)
+    const to = Math.min(dayStart + DAY, windowEnd)
+    return { date, onlineSeconds: Math.max(0, Math.round(((to - from) / 1000) * share)) }
+  })
+  const periods = dates.flatMap((date, index) => {
+    const dayStart = Date.parse(`${date}T00:00:00Z`)
+    const from = Math.max(dayStart, windowStart)
+    const to = Math.min(dayStart + DAY, windowEnd)
+    const span = Math.max(0, to - from)
+    const onlineMs = daily[index].onlineSeconds * 1000
+    if (span <= 0 || onlineMs <= 0) return []
+    if (currentlyOnline && index === dates.length - 1) return [{ start: to - onlineMs, end: to, ongoing: true }]
+    const start = from + Math.round((span - onlineMs) * 0.35)
+    return [{ start, end: start + onlineMs, ongoing: false }]
+  })
+  const totalOnlineSeconds = daily.reduce((sum, day) => sum + day.onlineSeconds, 0)
+  const windowSeconds = Math.max(0, Math.round((windowEnd - windowStart) / 1000))
+  return {
+    days,
+    maxDays: 30,
+    timezone: 'UTC',
+    tzOffset: 0,
+    windowStart,
+    windowEnd,
+    totalOnlineSeconds,
+    onlineRate: windowSeconds > 0 ? (totalOnlineSeconds / windowSeconds) * 100 : 0,
+    currentlyOnline,
+    lastActive: SEEDS[i].state === 'never' ? null : windowEnd,
+    periods,
+    daily,
+  }
+}
+
 export const demo: MonitorAdapter = {
   target: 'demo',
-  capabilities: { billing: true, trafficLimit: true, history: true, ping: true },
+  capabilities: { billing: true, trafficLimit: true, history: true, ping: true, onlineHistory: true },
   adminUrl: '#',
   poweredBy: { name: 'Demo data', url: 'https://github.com/foru17/zool-theme' },
   historyRanges: [0, 1, 4, 24, 168, 720],
@@ -199,6 +249,10 @@ export const demo: MonitorAdapter = {
       task.max = Math.max(...values)
     }
     return { tasks, points }
+  },
+
+  async loadOnlineHistory(id, days) {
+    return demoOnlineHistory(id, days)
   },
 
   login: async () => ({ ok: false, reason: 'invalid', message: 'Sign-in is disabled in the demo.' }),

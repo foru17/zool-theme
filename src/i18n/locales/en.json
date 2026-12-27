@@ -100,6 +100,7 @@
   "unit": {
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
+    "dayShort": "d",
     "hourShort": "h",
     "minuteShort": "m",
     "perMonth": "/mo",
@@ -108,6 +109,24 @@
     "oneTime": "one-time",
     "nodes_one": "{{count}} node",
     "nodes_other": "{{count}} nodes"
+  },
+  "online": {
+    "title": "Online history",
+    "rate": "Online rate",
+    "totalOnline": "Total online",
+    "totalOffline": "Total offline",
+    "lastActive": "Last active",
+    "never": "Never",
+    "daily": "Daily online time",
+    "periods": "Online periods",
+    "offlinePeriods": "Offline periods",
+    "ongoing": "Ongoing",
+    "noData": "No online records for this range.",
+    "today": "Today",
+    "outsideWindow": "Outside window",
+    "notRecorded": "Not yet recorded",
+    "guestHint": "Sign in to see longer ranges",
+    "expandMore": "Show more"
   },
   "expiry": {
     "inDays_one": "in {{count}} day",

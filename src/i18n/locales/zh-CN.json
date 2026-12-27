@@ -93,6 +93,7 @@
   },
   "unit": {
     "days_other": "{{count}} 天",
+    "dayShort": "天",
     "hourShort": "时",
     "minuteShort": "分",
     "perMonth": "/月",
@@ -100,6 +101,24 @@
     "perDays": "/{{count}}天",
     "oneTime": "一次性",
     "nodes_other": "{{count}} 台"
+  },
+  "online": {
+    "title": "在线历史",
+    "rate": "在线率",
+    "totalOnline": "累计在线",
+    "totalOffline": "累计离线",
+    "lastActive": "最后活跃",
+    "never": "从未",
+    "daily": "每日在线时长",
+    "periods": "在线时间段",
+    "offlinePeriods": "不在线时间段",
+    "ongoing": "进行中",
+    "noData": "这个时间段暂无在线记录。",
+    "today": "今天",
+    "outsideWindow": "未纳入统计",
+    "notRecorded": "尚未统计",
+    "guestHint": "登录后可查看更多时间范围",
+    "expandMore": "展开更多"
   },
   "expiry": {
     "inDays_other": "{{count}} 天后",

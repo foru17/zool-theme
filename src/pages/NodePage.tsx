@@ -10,6 +10,7 @@ import { summariseDay } from '@/core/summary'
 import { Chart, type ChartSeries } from '@/components/Chart'
 import { HourGrid } from '@/components/HourGrid'
 import { BlockGrid, levelFor, MirrorSpark, TickBar } from '@/components/instruments'
+import { OnlineHistory } from '@/components/OnlineHistory'
 import { coreTicks, liveSpanMinutes, memoryBlocks, recentBuckets } from '@/core/live'
 import { Popover } from '@/components/Popover'
 import { Bytes, Percent, RegionTag, Speed, StatusDot, useBilling, useRelativeTime, useUptime } from '@/components/bits'
@@ -694,6 +695,8 @@ export function NodePage({ id }: { id: string }) {
       {node.note && <p className="mt-10 max-w-[70ch] text-[14px] leading-relaxed whitespace-pre-line text-muted">{node.note}</p>}
 
       <NodeCharts key={node.id} node={node} snap={snap} />
+
+      {adapter.capabilities.onlineHistory && adapter.loadOnlineHistory && <OnlineHistory nodeId={node.id} />}
     </div>
   )
 }

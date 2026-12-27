@@ -17,6 +17,8 @@ export interface Capabilities {
   history: boolean
   /** Latency / ping monitoring. */
   ping: boolean
+  /** Persisted online-session history (Nezha's /online-history). */
+  onlineHistory: boolean
 }
 
 export interface SiteInfo {
@@ -138,6 +140,40 @@ export interface PingData {
   points: PingPoint[]
 }
 
+/** A stretch of time a node was online, clipped to the query window. Epoch ms. */
+export interface OnlinePeriod {
+  start: number
+  end: number
+  /** Still in progress at the end of the window. */
+  ongoing: boolean
+}
+
+/** One panel-local calendar day of online time. */
+export interface OnlineDay {
+  /** Panel-local date, `YYYY-MM-DD`. */
+  date: string
+  onlineSeconds: number
+}
+
+/** Nezha's online-session history (`GET /api/v1/server/{id}/online-history`). */
+export interface OnlineHistory {
+  days: number
+  maxDays: number
+  /** IANA name the panel splits days in. */
+  timezone: string
+  /** Panel UTC offset in seconds at the end of the window. */
+  tzOffset: number
+  windowStart: number
+  windowEnd: number
+  totalOnlineSeconds: number
+  /** 0–100, over the whole query window. */
+  onlineRate: number
+  currentlyOnline: boolean
+  lastActive: number | null
+  periods: OnlinePeriod[]
+  daily: OnlineDay[]
+}
+
 export interface Session {
   loggedIn: boolean
   username?: string
@@ -173,6 +209,8 @@ export interface MonitorAdapter {
   reset?(): void
   loadHistory(id: string, hours: number): Promise<HistoryPoint[]>
   loadPing(id: string, hours: number): Promise<PingData>
+  /** Optional: backends that keep persisted online-session history. */
+  loadOnlineHistory?(id: string, days: number): Promise<OnlineHistory | null>
   login(username: string, password: string, code?: string): Promise<LoginResult>
   oauthUrl(site: SiteInfo): string | null
   nodePath(id: string): string

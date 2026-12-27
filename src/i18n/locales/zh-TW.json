@@ -93,6 +93,7 @@
   },
   "unit": {
     "days_other": "{{count}} 天",
+    "dayShort": "天",
     "hourShort": "時",
     "minuteShort": "分",
     "perMonth": "/月",
@@ -100,6 +101,24 @@
     "perDays": "/{{count}}天",
     "oneTime": "一次性",
     "nodes_other": "{{count}} 台"
+  },
+  "online": {
+    "title": "在線歷史",
+    "rate": "在線率",
+    "totalOnline": "累計在線",
+    "totalOffline": "累計離線",
+    "lastActive": "最後活躍",
+    "never": "從未",
+    "daily": "每日在線時長",
+    "periods": "在線時間段",
+    "offlinePeriods": "不在線時間段",
+    "ongoing": "進行中",
+    "noData": "這個時間段暫無在線記錄。",
+    "today": "今天",
+    "outsideWindow": "未納入統計",
+    "notRecorded": "尚未統計",
+    "guestHint": "登入後可查看更多時間範圍",
+    "expandMore": "展開更多"
   },
   "expiry": {
     "inDays_other": "{{count}} 天後",
@@ -131,6 +150,7 @@
     "charts": "圖表",
     "tabLoad": "負載",
     "tabPing": "延遲",
+    "tabOnline": "在線",
     "rangeLive": "即時",
     "rangeHours": "{{count}} 小時",
     "rangeDays": "{{count}} 天",

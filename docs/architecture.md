@@ -8,7 +8,8 @@ src/
   core/          model, formatting, settings, HTTP and WebSocket helpers (no backend names)
   adapters/
     komari/      /api/public, /api/nodes, /api/clients (WS), /api/records/*, /api/login
-    nezha/       /api/v1/setting, /api/v1/server-group, /api/v1/ws/server (WS), /api/v1/login
+    nezha/       /api/v1/setting, /api/v1/server-group, /api/v1/ws/server (WS), /api/v1/login,
+                 /api/v1/server/:id/online-history
     demo/        synthetic data for development and screenshots
   app/           store, router, visitor preferences, dialog state
   components/    header, footer, dialogs, chart, small UI pieces
@@ -50,10 +51,11 @@ contains only its own backend code:
    snapshots stay on screen; `refreshing` ends with the first new frame or after ten seconds.
 6. While the socket is down after data has arrived, the list is marked `data-stale` and its readings
    dim; they are last known values, not nodes that went offline.
-7. Node pages ask the adapter for history (`loadHistory`) and latency (`loadPing`) on demand.
+7. Node pages ask the adapter for history (`loadHistory`), latency (`loadPing`) and, on Nezha,
+   online-session history (`loadOnlineHistory`) on demand.
 
 `MonitorAdapter.capabilities` tells the UI what a backend can do (billing, traffic quota, server-side
-history, latency). Features without data are hidden rather than shown empty.
+history, latency, online history). Features without data are hidden rather than shown empty.
 
 ## Adding a backend
 

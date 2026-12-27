@@ -4,6 +4,7 @@ import type {
   LoginResult,
   MonitorAdapter,
   NodeInfo,
+  OnlineHistory,
   PingData,
   Session,
   SiteInfo,
@@ -78,6 +79,34 @@ interface NezhaServiceInfo {
   service_name: string
   created_at: number[] | null
   avg_delay: number[] | null
+}
+
+interface NezhaOnlinePeriod {
+  start: string
+  end: string
+  ongoing?: boolean
+}
+
+interface NezhaOnlineDay {
+  date: string
+  online_seconds?: number
+}
+
+export interface NezhaOnlineHistory {
+  server_id?: number
+  server_name?: string
+  days?: number
+  max_days?: number
+  timezone?: string
+  tz_offset?: number
+  window_start?: string
+  window_end?: string
+  total_online_seconds?: number
+  online_rate?: number
+  currently_online?: boolean
+  last_active?: string | null
+  periods?: NezhaOnlinePeriod[] | null
+  daily?: NezhaOnlineDay[] | null
 }
 
 /* ---------- public_note (nezha-dash / Nazhua convention) ---------- */
@@ -235,6 +264,33 @@ export function groupIndex(groups: NezhaGroup[]): Map<number, string[]> {
   return index
 }
 
+const parseTime = (value?: string | null): number => {
+  const at = value ? Date.parse(value) : NaN
+  return Number.isFinite(at) && at > 0 ? at : 0
+}
+
+export function mapOnlineHistory(raw: NezhaOnlineHistory): OnlineHistory {
+  const lastActive = parseTime(raw.last_active)
+  return {
+    days: raw.days ?? 0,
+    maxDays: raw.max_days ?? 0,
+    timezone: raw.timezone ?? '',
+    tzOffset: raw.tz_offset ?? 0,
+    windowStart: parseTime(raw.window_start),
+    windowEnd: parseTime(raw.window_end),
+    totalOnlineSeconds: Math.max(0, raw.total_online_seconds ?? 0),
+    onlineRate: raw.online_rate ?? 0,
+    currentlyOnline: Boolean(raw.currently_online),
+    lastActive: lastActive || null,
+    periods: (raw.periods ?? []).flatMap((period) => {
+      const start = parseTime(period.start)
+      const end = parseTime(period.end)
+      return end > start ? [{ start, end, ongoing: Boolean(period.ongoing) }] : []
+    }),
+    daily: (raw.daily ?? []).map((day) => ({ date: day.date, onlineSeconds: Math.max(0, day.online_seconds ?? 0) })),
+  }
+}
+
 /**
  * Nezha sends `public_note` **only in the first frame** after a socket connects
  * (`StreamServer.PublicNote` is filled with `withPublicNote = count == 0`), so billing
@@ -347,7 +403,7 @@ const FIRST_FRAME_TIMEOUT_MS = 15_000
 
 export const nezha: MonitorAdapter = {
   target: 'nezha',
-  capabilities: { billing: true, trafficLimit: true, history: false, ping: true },
+  capabilities: { billing: true, trafficLimit: true, history: false, ping: true, onlineHistory: true },
   adminUrl: '/dashboard',
   poweredBy: { name: 'Nezha', url: 'https://github.com/nezhahq/nezha' },
   historyRanges: [0],
@@ -416,6 +472,19 @@ export const nezha: MonitorAdapter = {
     }
     points.sort((a, b) => a.at - b.at)
     return { tasks, points }
+  },
+
+  async loadOnlineHistory(id, days): Promise<OnlineHistory | null> {
+    try {
+      const res = await request<Common<NezhaOnlineHistory>>(
+        `/api/v1/server/${encodeURIComponent(id)}/online-history?days=${days}`,
+      )
+      if (!res.success || !res.data) return null
+      return mapOnlineHistory(res.data)
+    } catch {
+      // Older panels do not ship this endpoint; the section simply stays hidden.
+      return null
+    }
   },
 
   async login(username, password): Promise<LoginResult> {

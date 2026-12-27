@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Nezha online history.** Node pages gain the official online module: online rate, total online
+  and offline time, last active, a 00:00–24:00 daily timeline, and online/offline periods, with
+  1/7/30-day windows (1 day for guests). Older Nezha panels simply hide it.
+
 ## 1.0.0 — 2026-09-17
 
 The theme is now called ZOOL, and a machine that is not reporting says why.
